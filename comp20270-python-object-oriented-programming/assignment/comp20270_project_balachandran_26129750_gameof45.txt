@@ -1,0 +1,31 @@
+game_config = {name: "Game of 45", cards_per_hand: 5, num_players: 9, team_size: 3}
+
+deck_setup =
+suits: ["Clubs","Diamonds","Hearts","Spades"]
+faces: ["2","3","4","5","6","7","8","9","10","Jack","Queen","King","Ace"]
+red_suits: ["Hearts","Clubs"]
+black_suits: ["Clubs", "Spades"]
+
+players:
+- name: "Player1"
+strategy: "Tactical" 
+- name: "Player2"
+strategy: "Random" 
+- name: "Player3"
+strategy: "Greedy" 
+- name: "Player4"
+strategy: "Tactical" 
+- name: "Player5"
+strategy: "Random" 
+- name: "Player6"
+strategy: "Greedy" 
+- name: "Player7"
+strategy: "Tactical" 
+- name: "Player8"
+strategy: "Random" 
+- name: "Player9"
+strategy: "Greedy"
+
+
+
+	
