@@ -93,71 +93,137 @@ player2 = Player("Suri")
 player3 = Player("Anju")
 player4 = Player("Ammu")
 curr_players = [player1, player2, player3, player4]
+score_board = {player1.name: 0, player2.name: 0, player3.name: 0, player4.name: 0}
 
 #only decided once in the game - starting player -dealer is irrelavant for a simulation i think
-curr_player_index = random.randint(0, len(curr_players)-1)
-curr_player = curr_players[curr_player_index]
-winning_player_index = curr_player_index
+# curr_player_index = random.randint(0, len(curr_players)-1)
+# curr_player = curr_players[curr_player_index]
+# winning_player_index = curr_player_index
 
 #########################################################################################################
 
-game_winner = Player("Test")
-max_score = max(player1.score, player2.score, player3.score, player4.score)
+# game_winner = Player("Test")
+# max_score = max(player1.score, player2.score, player3.score, player4.score)
 
-while max_score <25:
-    deck1 = Deck()
-    deck1.shuffle()
+# while max_score <25:
+    # deck1 = Deck()
+    # deck1.shuffle()
 
-    #deal cards to each player
-    set_up_round(curr_players, deck1)
+    # #deal cards to each player
+    # set_up_round(curr_players, deck1)
 
-    #card after dealing to players is the trump card
-    trump_card = deck1.deal_card()
+    # #card after dealing to players is the trump card
+    # trump_card = deck1.deal_card()
 
-    #within each round, there are 5 turns for each player - they have 5 cards to play
-    for turn in range(5):
+    # #within each round, there are 5 turns for each player - they have 5 cards to play
+    # for turn in range(5):
         
-        # first player establishes leading suit, we found this player outside the game because they are randomly set only once. 
-        leading_card = curr_player.hand.deal_card()
+    #     # first player establishes leading suit, we found this player outside the game because they are randomly set only once. 
+    #     leading_card = curr_player.hand.deal_card()
 
-        #we assume this is the winning card, until a player's card beats it
-        winning_card = leading_card
-        winning_player = curr_player
+    #     #we assume this is the winning card, until a player's card beats it
+    #     winning_card = leading_card
+    #     winning_player = curr_player
 
-        for remaining_players in range(len(curr_players)-1):
-            curr_player_index += 1
-            curr_player = curr_players[(curr_player_index)%4]
+    #     for remaining_players in range(len(curr_players)-1):
+    #         curr_player_index += 1
+    #         curr_player = curr_players[(curr_player_index)%4]
             
-            #each subsequent player plays a valid move
-            curr_card = move(curr_player, leading_card.suit, trump_card.suit)
+    #         #each subsequent player plays a valid move
+    #         curr_card = move(curr_player, leading_card.suit, trump_card.suit)
 
-            #this card is compared against the existing winner card, if it changes to the current card, the winning card and winning player is reset
-            if compare_cards(winning_card, curr_card, leading_card.suit, trump_card.suit) == curr_card:
-                winning_player_index = curr_player_index #this player should set the next leading suit, so we need their index
-                winning_player = curr_player
-                winning_card = curr_card
+    #         #this card is compared against the existing winner card, if it changes to the current card, the winning card and winning player is reset
+    #         if compare_cards(winning_card, curr_card, leading_card.suit, trump_card.suit) == curr_card:
+    #             winning_player_index = curr_player_index #this player should set the next leading suit, so we need their index
+    #             winning_player = curr_player
+    #             winning_card = curr_card
 
-        #when all players have played, holder of winning card gets +5 points, they play the next leading card
-        winning_player.score += 5
-        curr_player = curr_players[(winning_player_index)%4] ##WHAT AM I DOING HERE
-        curr_player_index = winning_player_index
+    #     #when all players have played, holder of winning card gets +5 points, they play the next leading card
+    #     winning_player.score += 5
+    #     curr_player = curr_players[(winning_player_index)%4] ##WHAT AM I DOING HERE
+    #     curr_player_index = winning_player_index
         
-        # we don't need to wait till the hand of 5 cards are played through to end the game, if at any point someone scores 25, break
-        if winning_player.score >= 25:
-            break
+    #     # we don't need to wait till the hand of 5 cards are played through to end the game, if at any point someone scores 25, break
+    #     if winning_player.score >= 25:
+    #         break
         
 
-    for player in curr_players:
-        if player.score > game_winner.score:
-            game_winner = player
+    # for player in curr_players:
+    #     if player.score > game_winner.score:
+    #         game_winner = player
     
-    scores = [player.score for player in curr_players]
-    max_score = max(scores)
+    # scores = [player.score for player in curr_players]
+    # max_score = max(scores)
 
-print("Game winner is", game_winner)
-
-
+# print("Game winner is", game_winner.name)
 
 
+for games in range(1000):
 
+    #for each game, clear player scores
+    for player in curr_players:
+        player.score = 0
+
+    #for each GAME, select the random first player
+    curr_player_index = random.randint(0, len(curr_players)-1)
+    curr_player = curr_players[curr_player_index]
+    winning_player_index = curr_player_index
+
+    #for each game, set up a dummy winner player and max_score to run the while loop
+    game_winner = Player("Test")
+    max_score = max(player1.score, player2.score, player3.score, player4.score)
+
+    while max_score <25:
+        deck1 = Deck()
+        deck1.shuffle()
+
+        #deal cards to each player
+        set_up_round(curr_players, deck1)
+
+        #card after dealing to players is the trump card
+        trump_card = deck1.deal_card()
+
+        #within each round, there are 5 turns for each player - they have 5 cards to play
+        for turn in range(5):
+            
+            # first player establishes leading suit, we found this player outside the game because they are randomly set only once. 
+            leading_card = curr_player.hand.deal_card()
+
+            #we assume this is the winning card, until a player's card beats it
+            winning_card = leading_card
+            winning_player = curr_player
+
+            for remaining_players in range(len(curr_players)-1):
+                curr_player_index += 1
+                curr_player = curr_players[(curr_player_index)%4]
+                
+                #each subsequent player plays a valid move
+                curr_card = move(curr_player, leading_card.suit, trump_card.suit)
+
+                #this card is compared against the existing winner card, if it changes to the current card, the winning card and winning player is reset
+                if compare_cards(winning_card, curr_card, leading_card.suit, trump_card.suit) == curr_card:
+                    winning_player_index = curr_player_index #this player should set the next leading suit, so we need their index
+                    winning_player = curr_player
+                    winning_card = curr_card
+
+            #when all players have played, holder of winning card gets +5 points, they play the next leading card
+            winning_player.score += 5
+            curr_player = curr_players[(winning_player_index)%4] ##WHAT AM I DOING HERE
+            curr_player_index = winning_player_index
+            
+            # we don't need to wait till the hand of 5 cards are played through to end the game, if at any point someone scores 25, break
+            if winning_player.score >= 25:
+                break
+            
+
+        for player in curr_players:
+            if player.score > game_winner.score:
+                game_winner = player
+        
+        scores = [player.score for player in curr_players]
+        max_score = max(scores)
+
+    score_board[game_winner.name] += 1
+
+print(score_board)
 
