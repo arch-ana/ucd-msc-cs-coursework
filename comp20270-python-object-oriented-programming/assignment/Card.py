@@ -4,30 +4,20 @@ black_suits = ["Clubs", "Spades"]
 
 class Card:
     def __init__(self, suit, face):
-        self._suit = suit
-        self._face = face
-        if self._suit in red_suits:
+        if suit in red_suits+black_suits:
+            self.suit = suit
+        else:
+            raise ValueError
+        
+        if face in faces:
+            self.face = face
+        else:
+            raise ValueError
+
+        if suit in red_suits:
             self.colour = "Red"
         else:
             self.colour = "Black"
-
-    @property
-    def suit(self):
-        return self._suit
-
-    @suit.setter
-    def suit(self, value):
-        if value in red_suits or value in black_suits: 
-            self._suit = value
-
-    @property
-    def face(self):
-        return self._face
-
-    @face.setter
-    def face(self, value):
-        if value in faces: 
-            self._face = value
 
     def __str__(self):
         return f"{self.face} of {self.suit}"

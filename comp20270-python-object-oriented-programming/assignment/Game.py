@@ -75,7 +75,7 @@ def compare_cards(first_card: Card, second_card: Card, leading_suit, trump_suit)
         else:
             if first_card.suit == "Hearts":
                 value = {"A":13,"K":12,"Q":11,"J":10,"10":9,"9":8,"8":7,"7":6,"6":5,"5":4,"4":3,"3":2,"2":1}
-            elif first_card.suit == "Diamond":
+            elif first_card.suit == "Diamonds":
                 value = {"K":13,"Q":12,"J":11,"10":10,"9":9,"8":8,"7":7,"6":6,"5":5,"4":4,"3":3,"2":2,"A":1}
             else:
                 value = {"K":13,"Q":12,"J":11,"A":10,"2":9,"3":8,"4":7,"5":6,"6":5,"7":4,"8":3,"9":2,"10":1}
@@ -99,24 +99,10 @@ curr_player_index = random.randint(0, len(curr_players)-1)
 curr_player = curr_players[curr_player_index]
 winning_player_index = curr_player_index
 
-#######
-print("Random first player index is", curr_player_index)
-print("Random first player is", curr_player.name)
-print("Dummy winning player index is", winning_player_index)
-#######
-
 #########################################################################################################
 
 game_winner = Player("Test")
 max_score = max(player1.score, player2.score, player3.score, player4.score)
-
-####
-print("Pre-game winner is", game_winner.name)
-print("Pre-game max score is", max_score)
-####
-
-for player in curr_players:
-    print(player.name, "score is", player.score)
 
 while max_score <25:
     deck1 = Deck()
@@ -125,33 +111,14 @@ while max_score <25:
     #deal cards to each player
     set_up_round(curr_players, deck1)
 
-    ####
-    for player in curr_players:
-        print(player.name, "has following cards\n", str(player.hand))
-    ####
-
     #card after dealing to players is the trump card
     trump_card = deck1.deal_card()
 
-    ######
-    print("Trump card:", trump_card)
-    ######
-
     #within each round, there are 5 turns for each player - they have 5 cards to play
     for turn in range(5):
-
-        #######
-        # print(turn+1, "aamathe card from hand")
-        ######
         
         # first player establishes leading suit, we found this player outside the game because they are randomly set only once. 
         leading_card = curr_player.hand.deal_card()
-
-        #######
-        print("Lead setting player:", curr_player.name)
-        print("Leading card:", leading_card)
-        # print("Lead setting player has", len(curr_player.hand), "cards left")
-        #######
 
         #we assume this is the winning card, until a player's card beats it
         winning_card = leading_card
@@ -160,26 +127,12 @@ while max_score <25:
         for remaining_players in range(len(curr_players)-1):
             curr_player_index += 1
             curr_player = curr_players[(curr_player_index)%4]
-
-            ########
-            # print("Trump card is", trump_card)
-            # print("Player index after lead setting player is:", curr_player_index)
-            print("Player:", curr_player.name)
-            ########
             
             #each subsequent player plays a valid move
             curr_card = move(curr_player, leading_card.suit, trump_card.suit)
 
-            ######
-            # print("Now player index is", curr_player_index)
-            # print("Player", curr_player.name)
-            print("Card:", curr_card)
-            #####
-
             #this card is compared against the existing winner card, if it changes to the current card, the winning card and winning player is reset
-            print("Comparing", winning_card, "and", curr_card)
-            if compare_cards(curr_card, winning_card, leading_card.suit, trump_card.suit) == curr_card:
-                print(curr_card, "beats", winning_card)
+            if compare_cards(winning_card, curr_card, leading_card.suit, trump_card.suit) == curr_card:
                 winning_player_index = curr_player_index #this player should set the next leading suit, so we need their index
                 winning_player = curr_player
                 winning_card = curr_card
@@ -188,18 +141,22 @@ while max_score <25:
         winning_player.score += 5
         curr_player = curr_players[(winning_player_index)%4] ##WHAT AM I DOING HERE
         curr_player_index = winning_player_index
+        
+        # we don't need to wait till the hand of 5 cards are played through to end the game, if at any point someone scores 25, break
         if winning_player.score >= 25:
             break
-        print("Winning player is", winning_player.name, "with score", winning_player.score)
         
 
     for player in curr_players:
-        print(player.name, 'score', player.score)
         if player.score > game_winner.score:
             game_winner = player
     
     scores = [player.score for player in curr_players]
     max_score = max(scores)
+
+print("Game winner is", game_winner)
+
+
 
 
 
