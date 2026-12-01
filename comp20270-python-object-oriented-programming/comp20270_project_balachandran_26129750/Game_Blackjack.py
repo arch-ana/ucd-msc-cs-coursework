@@ -4,10 +4,11 @@ from PileOfCards import PileOfCards
 from Deck import Deck
 from Player import Player
 
-# rank -> face
-# 
-
 card_values = {"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"10":10,"J":10,"Q":10,"K":10,"A":11}
+
+# returns the value of a single card
+def get_card_value(card):
+    return card_values[card.face]
 
 # for a player, this function returns the number of aces in their hand
 def aces_in_player_hand(player):
@@ -56,7 +57,7 @@ def bet(player, dealer):
         max_bet -= 1
     max_multiple = max_bet/5
     bet_amount = (random.randint(1,max_multiple))*5
-    print("Bet amount is", bet_amount)
+    print("Bet amount is", bet_amount, "\n")
     player.bet(bet_amount)
     dealer.bet(bet_amount)
 
@@ -72,16 +73,26 @@ def player_action(player, deck):
         action = player_choices[random.randint(0,1)]
 
         if action == "Hit":
-            hit(player, deck.deal_card())
+            print("Player hits")
+            card = deck.deal_card()
+            print("Card is", str(card))
+            hit(player, card)
+            print("Hand is now worth", value_of_player_hand(player), "\n")
         else:
+            print("Player stands with following cards and hand value", value_of_player_hand(player), "\n")
             print(player.hand)
             break
 
 # function for dealers to hit/stand with the 17 rule and print their hand
 def dealer_action(player, deck):
     while value_of_player_hand(player) <= 17:
-        hit(player, deck.deal_card())
+        print("Dealer hits")
+        card = deck.deal_card()
+        print("Card is", str(card))
+        hit(player, card)
+        print("Hand is now worth", value_of_player_hand(player), "\n")
 
+    print("Dealer stands with following cards and hand value", value_of_player_hand(dealer))
     print(player.hand)
 
 player = Player("Sim", chips = 100)
@@ -89,7 +100,10 @@ dealer = Player("Sid", chips = 100)
 
 for game in range(3): #3-game demo
 
-    print(f"\nBlackjack round {game+1} begins!")
+    player.hand.clear_pile()
+    dealer.hand.clear_pile()
+
+    print(f"\nBlackjack round {game+1} begins!\n")
 
     print(f"Player {player.name} has {player.chips} chips")
     print(f"Dealer {dealer.name} has {dealer.chips} chips")
@@ -111,8 +125,8 @@ for game in range(3): #3-game demo
     print(player.hand)
 
     # show one of dealer's cards
-    print(f"Dealer {dealer.name} has following cards with value {value_of_player_hand(dealer)}:")
-    print(dealer.hand.cards[0])
+    print(f"Dealer {dealer.name} has following cards with value {get_card_value(dealer.hand.cards[0])}:")
+    print(dealer.hand.cards[0], "\n")
 
     # random player action between hitting and standing
     player_action(player, deck)
@@ -143,5 +157,5 @@ for game in range(3): #3-game demo
             print("Dealer wins")
             winning_a_bet(dealer)
     
-
+    print("*****************************")
 
