@@ -1,3 +1,4 @@
+import random
 from PileOfCards import PileOfCards
 
 class Player():
@@ -16,7 +17,7 @@ class Player():
         if isinstance(other, Player):
             if len(self.hand) != 0 and len(other.hand) != 0:
                 self_hand_index, other_hand_index = random.randint(0, len(self.hand)-1), random.randint(0, len(other.hand)-1)
-                self_card, other_card = other.hand[self_hand_index], self.hand[other_hand_index]
+                self_card, other_card = other.hand.cards[self_hand_index], self.hand.cards[other_hand_index]
             else:
                 print("At least one of the players do not have a card to perform trade") #change later maybe
         else:
