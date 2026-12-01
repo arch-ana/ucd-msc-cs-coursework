@@ -2,11 +2,13 @@ import random
 from PileOfCards import PileOfCards
 
 class Player():
-    def __init__(self, name, tactic = "Random"):
+    def __init__(self, name, tactic = "Random", chips = 0):
         self.name = name
-        self.score = 0 #currently there is no method that changes score
+        self.score = 0 
         self.hand = PileOfCards()
         self.tactic = tactic
+        self.chips = chips
+        self.bet_amount = 0
 
     def add_to_hand(self, card):
         self.hand.add_card(card)
@@ -23,3 +25,9 @@ class Player():
                 print("At least one of the players do not have a card to perform trade") #change later maybe
         else:
             print("Other is not a player")
+
+    def bet(self, bet_amount):
+        if bet_amount>self.chips:
+            raise ValueError("Not enough chips for this bet")
+        self.chips -= bet_amount
+        self.bet_amount = bet_amount
