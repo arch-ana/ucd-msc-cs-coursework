@@ -1,0 +1,6 @@
+name: Blackjack
+rounds: 1000
+chips: 100              # every player's chips are reset to this at the start of each round
+players:
+  - {name: Sim, tactic: Random}   # hits or stands at random
+  - {name: Sid, tactic: Dealer}   # the dealer: always hits on 17 or less

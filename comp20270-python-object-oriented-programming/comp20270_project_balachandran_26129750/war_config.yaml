@@ -1,0 +1,5 @@
+name: War
+rounds: 1000
+players:
+  - {name: Rish,     tactic: Random}
+  - {name: Anandita, tactic: Random}

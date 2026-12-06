@@ -1,0 +1,6 @@
+name: Irish 45
+rounds: 1000
+players:
+  - {name: Gokul, tactic: Random}
+  - {name: Suri,  tactic: Generous}
+  - {name: Anju,  tactic: Greedy}

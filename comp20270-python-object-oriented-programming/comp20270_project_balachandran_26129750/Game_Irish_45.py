@@ -10,7 +10,6 @@ from Player import Player
 import matplotlib.pyplot as plt
 import numpy as np
 
-
 # function to clear player hands and distribute 5 cards 
 def set_up_round(players, deck):
     for player in players: #maybe later change to 3+2
@@ -273,24 +272,32 @@ def compare_cards(first_card: Card, second_card: Card, leading_suit, trump_suit)
     else:
         return second_card
 
-#########################################################################################################
 
-#4 players initialized with names
-player1 = Player(name = "Gokul")
-player2 = Player(name = "Suri", tactic = "Generous")
-player3 = Player(name = "Anju", tactic = "Greedy")
 
-curr_players = [player1, player2, player3]
+def play_irish45(config_path = "irish_45_config.yaml", rounds = None):
 
-# 1000-game scoreboard
-score_board = {}
-for player in curr_players:
-    score_board.update({player.name:0})
+    #########################################################################################################
 
-#########################################################################################################
+    #4 players initialized with names
+    # player1 = Player(name = "Gokul")
+    # player2 = Player(name = "Suri", tactic = "Generous")
+    # player3 = Player(name = "Anju", tactic = "Greedy")
+    # curr_players = [player1, player2, player3]
+    
+    with open(config_path) as f:
+        config = yaml.safe_load(f)
 
-def play_irish45():
-    for games in range(1000):
+    rounds = rounds or config["rounds"]
+    curr_players = [Player(name = p["name"], tactic = p.get("tactic", "Random")) for p in config["players"]]
+
+    # 1000-game scoreboard
+    score_board = {}
+    for player in curr_players:
+        score_board.update({player.name:0})
+
+    #########################################################################################################
+
+    for games in range(rounds):
 
         #for each game, clear player scores
         for player in curr_players:
@@ -366,7 +373,7 @@ def play_irish45():
     print(score_board)
     
     tactics = [player.tactic for player in curr_players]
-    scores = [score_board[player.name]/1000 *100 for player in curr_players]
+    scores = [score_board[player.name]/rounds *100 for player in curr_players]
     
     bars = plt.bar(tactics, scores)
     plt.bar_label(bars, fmt="%.1f%%")   # I have to admit I could not figure this and AI wrote this line for me
@@ -374,6 +381,4 @@ def play_irish45():
     plt.ylabel("Wins")
     plt.title("Wins by strategy (1000-games)")
     plt.show
-
-play_irish45()
 

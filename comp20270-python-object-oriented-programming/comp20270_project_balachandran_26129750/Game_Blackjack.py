@@ -4,6 +4,9 @@ from PileOfCards import PileOfCards
 from Deck import Deck
 from Player import Player
 
+import yaml
+import matplotlib.pyplot as plt
+
 card_values = {"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"10":10,"J":10,"Q":10,"K":10,"A":11}
 
 # returns the value of a single card
@@ -38,9 +41,9 @@ def hit(player, card):
     return f"{player.name} hits {str(card)}"
 
 # stand - function announces player standing and prints their final cards
-def stand(player):
-    print(f"{player.name} stands with following cards")
-    print(player.hand) 
+# def stand(player):
+#     print(f"{player.name} stands with following cards")
+#     print(player.hand) 
 
 # function allocates chips to a player if they win
 def winning_a_bet(player): #win bet
@@ -55,11 +58,11 @@ def bet(player, dealer):
     max_bet = min(player.chips, dealer.chips)
     while max_bet%5 != 0:
         max_bet -= 1
-    max_multiple = max_bet/5
+    max_multiple = max_bet//5 #AI suggested integer conversion
     if max_multiple == 0:
         max
     bet_amount = (random.randint(1,max_multiple))*5
-    print("Bet amount is", bet_amount, "\n")
+    # print("Bet amount is", bet_amount, "\n")
     player.bet(bet_amount)
     dealer.bet(bet_amount)
 
@@ -75,113 +78,135 @@ def player_action(player, deck):
         action = player_choices[random.randint(0,1)]
 
         if action == "Hit":
-            print("Player hits")
+            # print("Player hits")
             card = deck.deal_card()
-            print("Card is", str(card))
+            # print("Card is", str(card))
             hit(player, card)
-            print("Hand is now worth", value_of_player_hand(player), "\n")
+            # print("Hand is now worth", value_of_player_hand(player), "\n")
         else:
-            print("Player stands with following cards and hand value", value_of_player_hand(player), "\n")
-            print(player.hand)
+            # print("Player stands with following cards and hand value", value_of_player_hand(player), "\n")
+            # print(player.hand)
             break
 
 # function for dealers to hit/stand with the 17 rule and print their hand; its a game rule
 def dealer_action(player, deck):
-    while value_of_player_hand(player) <= 17:
-        print("Dealer hits")
+    while value_of_player_hand(player) < 17:
+        # print("Dealer hits")
         card = deck.deal_card()
-        print("Card is", str(card))
+        # print("Card is", str(card))
         hit(player, card)
-        print("Hand is now worth", value_of_player_hand(player), "\n")
+        # print("Hand is now worth", value_of_player_hand(player), "\n")
 
-    print("Dealer stands with following cards and hand value", value_of_player_hand(dealer))
-    print(player.hand)
-
-player = Player(name = "Sim", chips = 100)
-dealer = Player(name = "Sid", chips = 100)
-player_wins = 0
-dealer_wins = 0
-draws = 0
+    # print("Dealer stands with following cards and hand value", value_of_player_hand(player))
+    # print(player.hand)
 
 
-for game in range(3): #3-game demo, ends early if players run out of chips
+def show_results(score_board, rounds, draws = 0):
+    for name in score_board:
+        print(f"{name}: {score_board[name]} wins ({score_board[name] / rounds * 100:.1f}%)")
+    print(f"Draws: {draws} ({draws / rounds * 100:.1f}%)")
 
-    if player.chips >=5 and dealer.chips >= 5:
+def play_blackjack(config_path = "blackjack_config.yaml", rounds = None):
+    with open(config_path) as f:
+        config = yaml.safe_load(f)
 
-        player.hand.clear_pile()
-        dealer.hand.clear_pile()
+    starting_chips = config["chips"]
+    rounds = rounds or config["rounds"]
+    player = Player(name = config["players"][0]["name"], chips = starting_chips)
+    dealer = Player(name = config["players"][1]["name"], chips = starting_chips)
+    player_wins = 0
+    dealer_wins = 0
+    draws = 0
 
-        print(f"\nBlackjack round {game+1} begins!\n")
-        print(f"Min chips to play: 5; Bet amounts in multiples of 5. \n")
+    for game in range(rounds): #3-game demo, ends early if players run out of chips
 
-        print(f"Player {player.name} has {player.chips} chips")
-        print(f"Dealer {dealer.name} has {dealer.chips} chips")
+        player.chips = starting_chips 
+        dealer.chips = starting_chips 
 
-        #initate deck
-        deck = Deck()
-        deck.shuffle()
+        if player.chips >=5 and dealer.chips >= 5:
 
-        #bets are agreed
-        bet(player, dealer)
+            player.hand.clear_pile()
+            dealer.hand.clear_pile()
 
-        # deal two cards each
-        for x in range(2):
-            player.add_to_hand(deck.deal_card())
-            dealer.add_to_hand(deck.deal_card())
+            # print(f"\nBlackjack round {game+1} begins!\n")
+            # print(f"Min chips to play: 5; Bet amounts in multiples of 5. \n")
 
-        # show both of players cards
-        print(f"Player {player.name} has following cards with value {value_of_player_hand(player)}:")
-        print(player.hand)
+            # print(f"Player {player.name} has {player.chips} chips")
+            # print(f"Dealer {dealer.name} has {dealer.chips} chips")
 
-        # show one of dealer's cards
-        print(f"Dealer {dealer.name} has following cards with value {get_card_value(dealer.hand.cards[0])}:")
-        print(dealer.hand.cards[0], "\n")
+            #initate deck
+            deck = Deck()
+            deck.shuffle()
 
-        # random player action between hitting and standing
-        print("Players turn:\n")
-        player_action(player, deck)
+            #bets are agreed
+            bet(player, dealer)
 
-        if value_of_player_hand(player) > 21:
-            print("Player busts, Dealer wins!")
-            winning_a_bet(dealer)
-        else:
-            if value_of_player_hand(player) == 21:
-                print("Player hit 21! Dealer's turn.")
-            else:
-                print("Dealer's turn\n")
-            
-            dealer_action(dealer, deck)
+            # deal two cards each
+            for x in range(2):
+                player.add_to_hand(deck.deal_card())
+                dealer.add_to_hand(deck.deal_card())
 
-            #winner settlement
-            if value_of_player_hand(dealer) > 21:
-                print("Dealer busts, player wins")
-                winning_a_bet(player)
-                player_wins += 1
-            elif value_of_player_hand(player) > value_of_player_hand(dealer):
-                print("Player wins!")
-                winning_a_bet(player)
-                player_wins += 1
-            elif value_of_player_hand(player) == value_of_player_hand(dealer):
-                print("Draw!")
-                drawing_a_bet(player)
-                drawing_a_bet(dealer)
-                draws += 1
-            else:
-                print("Dealer wins")
+            # show both of players cards
+            # print(f"Player {player.name} has following cards with value {value_of_player_hand(player)}:")
+            # print(player.hand)
+
+            # show one of dealer's cards
+            # print(f"Dealer {dealer.name} has following cards with value {get_card_value(dealer.hand.cards[0])}:")
+            # print(dealer.hand.cards[0], "\n")
+
+            # random player action between hitting and standing
+            # print("Players turn:\n")
+            player_action(player, deck)
+
+            if value_of_player_hand(player) > 21:
+                # print("Player busts, Dealer wins!")
                 winning_a_bet(dealer)
-                dealer_wins += 1
-        
-        print("*****************************")
-    
-    else:
-        
-        print("Insufficient chips, game ends :(")
-        print("*****************************")
-        break
+                dealer_wins += 1 #AI caught error
+            else:
+                if value_of_player_hand(player) == 21:
+                    # print("Player hit 21! Dealer's turn.")
+                    pass
+                else:
+                    # print("Dealer's turn\n")
+                    pass
+                
+                dealer_action(dealer, deck)
 
-print("Final holdings:\n")
-print("Player wins:", player_wins)
-print("Dealer wins:", dealer_wins)
-print("Draws:", draws)
-print("Player chips:", player.chips)
-print("Dealer chips:", dealer.chips)
+                #winner settlement
+                if value_of_player_hand(dealer) > 21:
+                    # print("Dealer busts, player wins")
+                    winning_a_bet(player)
+                    player_wins += 1
+                elif value_of_player_hand(player) > value_of_player_hand(dealer):
+                    # print("Player wins!")
+                    winning_a_bet(player)
+                    player_wins += 1
+                elif value_of_player_hand(player) == value_of_player_hand(dealer):
+                    # print("Draw!")
+                    drawing_a_bet(player)
+                    drawing_a_bet(dealer)
+                    draws += 1
+                else:
+                    # print("Dealer wins")
+                    winning_a_bet(dealer)
+                    dealer_wins += 1
+            
+            # print("*****************************")
+        
+        else:
+            
+            # print("Insufficient chips, game ends :(")
+            # print("*****************************")
+            break
+
+    # print("Final holdings:\n")
+    # print("Player wins:", player_wins)
+    # print("Dealer wins:", dealer_wins)
+    # print("Draws:", draws)
+    # print("Player chips:", player.chips)
+    # print("Dealer chips:", dealer.chips)
+
+    score_board = {player.name: player_wins, dealer.name: dealer_wins}
+    show_results(score_board, rounds, draws)
+
+    return score_board
