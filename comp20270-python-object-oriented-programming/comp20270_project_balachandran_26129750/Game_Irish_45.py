@@ -7,6 +7,9 @@ from Card import black_suits
 from PileOfCards import PileOfCards
 from Deck import Deck
 from Player import Player
+import matplotlib.pyplot as plt
+import numpy as np
+
 
 # function to clear player hands and distribute 5 cards 
 def set_up_round(players, deck):
@@ -14,29 +17,6 @@ def set_up_round(players, deck):
         player.hand.clear_pile() 
         for x in range(5):
             player.add_to_hand(deck.deal_card())
-
-#function to make players play valid moves
-def move(player: Player, leading_suit, trump_suit):
-    #argument validity check
-    if not isinstance(player, Player):
-        return "Invalid player"
-    if (leading_suit not in red_suits+black_suits) or (trump_suit not in red_suits+black_suits):
-        return "Invalid suits"
-    if len(player.hand) == 0:
-        return "Player is out of cards - this should not happen"
-
-    #randomly pick the first valid card, can achieve by shuffling and selecting the first valid card
-    player.hand.shuffle()
-
-    #first iterate to find a 'valid' card - leading suit or trump
-    for card in player.hand.cards:
-        if card.suit == leading_suit or card.suit == trump_suit:
-            card_to_return = card
-            player.hand.cards.remove(card) #create a pop and remove method maybe?
-            return card_to_return
-
-    #else just pop last card = as good as any random choice since the hand is shuffled 
-    return player.hand.cards.pop() #create a pop and remove method maybe?
 
 #returns the lowest trump card among a list containing only trump cards
 def lowest_trump_card(trump_card_list): 
@@ -296,9 +276,9 @@ def compare_cards(first_card: Card, second_card: Card, leading_suit, trump_suit)
 #########################################################################################################
 
 #4 players initialized with names
-player1 = Player("Gokul")
-player2 = Player("Suri", "Greedy")
-player3 = Player("Anju", "Generous")
+player1 = Player(name = "Gokul")
+player2 = Player(name = "Suri", tactic = "Generous")
+player3 = Player(name = "Anju", tactic = "Greedy")
 
 curr_players = [player1, player2, player3]
 
@@ -322,10 +302,11 @@ def play_irish45():
         winning_player_index = curr_player_index
 
         #for each game, set up a dummy winner player and max_score to run the while loop
-        game_winner = Player("Test")
+        game_winner = Player(name = "Test")
         max_score = max(player.score for player in curr_players)
 
         while max_score <25:
+            
             deck1 = Deck()
             deck1.shuffle()
 
@@ -383,79 +364,16 @@ def play_irish45():
         score_board[game_winner.name] += 1
 
     print(score_board)
-
-# for games in range(1000):
-
-    #for each game, clear player scores
-    for player in curr_players:
-        player.score = 0
-
-    #for each GAME, select the random first player
-    curr_player_index = random.randint(0, len(curr_players)-1)
-    curr_player = curr_players[curr_player_index]
-    winning_player_index = curr_player_index
-
-    #for each game, set up a dummy winner player and max_score to run the while loop
-    game_winner = Player("Test")
-    max_score = max(player.score for player in curr_players)
-
-    while max_score <25:
-        deck1 = Deck()
-        deck1.shuffle()
-
-        #deal cards to each player
-        set_up_round(curr_players, deck1)
-
-        #card after dealing to players is the trump card
-        trump_card = deck1.deal_card()
-
-        #within each round, there are 5 turns for each player - they have 5 cards to play
-        for turn in range(5):
-            
-            # first player establishes leading suit, we found this player outside the game because they are randomly set only once. 
-            leading_card = curr_player.hand.deal_card()
-
-            #we assume this is the winning card, until a player's card beats it
-            winning_card = leading_card
-            winning_player = curr_player
-
-            for remaining_players in range(len(curr_players)-1):
-                curr_player_index += 1
-                curr_player = curr_players[(curr_player_index)%(len(curr_players))]
-                
-                #each subsequent player plays a valid move
-                if curr_player.tactic == "Random":
-                    curr_card = random_move(curr_player, leading_card, trump_card)
-                if curr_player.tactic == "Greedy":
-                    curr_card = greedy_move(curr_player, leading_card, trump_card)
-                if curr_player.tactic == "Generous":
-                    curr_card = generous_move(curr_player, leading_card, trump_card)
-
-                #this card is compared against the existing winner card, if it changes to the current card, the winning card and winning player is reset
-                if compare_cards(winning_card, curr_card, leading_card.suit, trump_card.suit) == curr_card:
-                    winning_player_index = curr_player_index #this player should set the next leading suit, so we need their index
-                    winning_player = curr_player
-                    winning_card = curr_card
-
-            #when all players have played, holder of winning card gets +5 points, they play the next leading card
-            winning_player.score += 5
-            curr_player = curr_players[(winning_player_index)%(len(curr_players))] ##WHAT AM I DOING HERE
-            curr_player_index = winning_player_index
-            
-            # we don't need to wait till the hand of 5 cards are played through to end the game, if at any point someone scores 25, break
-            if winning_player.score >= 25:
-                break
-            
-
-        for player in curr_players:
-            if player.score > game_winner.score:
-                game_winner = player
-        
-        scores = [player.score for player in curr_players]
-        max_score = max(scores)
-
-    score_board[game_winner.name] += 1
-
-# print(score_board)
+    
+    tactics = [player.tactic for player in curr_players]
+    scores = [score_board[player.name]/1000 *100 for player in curr_players]
+    
+    bars = plt.bar(tactics, scores)
+    plt.bar_label(bars, fmt="%.1f%%")   # I have to admit I could not figure this and AI wrote this line for me
+    plt.xlabel("Strategy")
+    plt.ylabel("Wins")
+    plt.title("Wins by strategy (1000-games)")
+    plt.show
 
 play_irish45()
+

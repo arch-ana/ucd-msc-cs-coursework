@@ -43,14 +43,14 @@ def stand(player):
     print(player.hand) 
 
 # function allocates chips to a player if they win
-def winning_a_bet(player):
+def winning_a_bet(player): #win bet
     player.chips += 2*player.bet_amount
 
 # function allocates chips to a player if they draw
 def drawing_a_bet(player):
     player.chips += player.bet_amount
 
-# function for player and dealer to agree on a random bet in the multiple of 5
+# function for player and dealer to agree on a random bet in the multiple of 5 
 def bet(player, dealer):
     max_bet = min(player.chips, dealer.chips)
     while max_bet%5 != 0:
@@ -66,7 +66,7 @@ def bet(player, dealer):
 # function for players to randomly decides to hit or stand
 def player_action(player, deck):
     while True:
-        if value_of_player_hand(player) > 21:
+        if value_of_player_hand(player) > 21: #guess i can combine these
             break
         elif value_of_player_hand(player) == 21:
             break
@@ -85,7 +85,7 @@ def player_action(player, deck):
             print(player.hand)
             break
 
-# function for dealers to hit/stand with the 17 rule and print their hand
+# function for dealers to hit/stand with the 17 rule and print their hand; its a game rule
 def dealer_action(player, deck):
     while value_of_player_hand(player) <= 17:
         print("Dealer hits")
@@ -97,8 +97,8 @@ def dealer_action(player, deck):
     print("Dealer stands with following cards and hand value", value_of_player_hand(dealer))
     print(player.hand)
 
-player = Player("Sim", chips = 100)
-dealer = Player("Sid", chips = 100)
+player = Player(name = "Sim", chips = 100)
+dealer = Player(name = "Sid", chips = 100)
 player_wins = 0
 dealer_wins = 0
 draws = 0

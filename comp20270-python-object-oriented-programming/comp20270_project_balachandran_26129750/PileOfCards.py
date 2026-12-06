@@ -11,6 +11,10 @@ class PileOfCards:
         else:
             print("Alert, trying to add a non-card object")
 
+    def add_card_to_bottom(self, card):
+        if isinstance(card, Card):
+            self.cards.insert(0, card)
+
     def deal_card(self):
         if (self.cards):
             return self.cards.pop()

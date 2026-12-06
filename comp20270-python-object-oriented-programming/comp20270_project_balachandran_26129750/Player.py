@@ -1,5 +1,6 @@
 import random
 from PileOfCards import PileOfCards
+from Card import Card
 
 class Player():
     def __init__(self, name, tactic = "Random", chips = 0):
@@ -14,7 +15,11 @@ class Player():
         self.hand.add_card(card)
 
     def play_from_hand(self): #just 'plays' the top card, no other strategy involved
-        self.hand.deal_card()
+        return self.hand.deal_card()
+
+    def add_to_bottom_of_hand(self, card):
+        if isinstance(card, Card):
+            self.hand.add_card_to_bottom(card)
 
     def trade_card(self, other):
         if isinstance(other, Player):

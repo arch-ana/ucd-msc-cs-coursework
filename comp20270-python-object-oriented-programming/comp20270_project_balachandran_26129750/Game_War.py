@@ -16,7 +16,6 @@ def winning_card(card_1, card_2):
     return card_2
 
 def play_game():
-
     #set up deck
     war_deck = Deck()
     war_deck.shuffle()
@@ -26,63 +25,47 @@ def play_game():
     player2 = Player(name = "Anandita")
 
     while war_deck:
-    player1.add_to_hand(war_deck.deal_card())
-    player2.add_to_hand(war_deck.deal_card())
+        player1.add_to_hand(war_deck.deal_card())
+        player2.add_to_hand(war_deck.deal_card())
 
     #when both players have cards, game keeps going on
     while (len(player1.hand) > 0) and (len(player2.hand) > 0):
 
-    card_played_p1 = [player1.play_from_hand()]
-    print("cardplayedp1:", str(card_played_p1[0]))
-    card_played_p2 = [player2.play_from_hand()]
-    print("cardplayedp2:", str(card_played_p2[0]))
+        card_played_p1 = [player1.play_from_hand()]
+        card_played_p2 = [player2.play_from_hand()]
 
-    #while last card played have the same face, we remain at war (check for empty hand)
-    while card_played_p1[-1].face == card_played_p2[-1].face:
-        print("War")
-        if (len(player1.hand) < 2):
-            print("player 1 does not have cards")
-            player2.add_to_bottom_of_hand(player1.play_from_hand()) #player 2 wins
-            card_played_p1, card_played_p2 = [], []
-            break
-        if (len(player2.hand) < 2):
-            print("player 2 does not have cards")
-            player1.add_to_bottom_of_hand(player2.play_from_hand()) #player 1 wins
-            card_played_p1, card_played_p2 = [], []
-            break
+        #while last card played have the same face, we remain at war (check for empty hand)
+        while card_played_p1[-1].face == card_played_p2[-1].face:
+            if (len(player1.hand) < 2):
+                player2.add_to_bottom_of_hand(player1.play_from_hand()) #player 2 wins
+                card_played_p1, card_played_p2 = [], []
+                break
+            if (len(player2.hand) < 2):
+                player1.add_to_bottom_of_hand(player2.play_from_hand()) #player 1 wins
+                card_played_p1, card_played_p2 = [], []
+                break
+            
+            for x in range(2):
+                card_played_p1.append(player1.play_from_hand())
+                card_played_p2.append(player2.play_from_hand())
         
-        for x in range(2):
-            card_played_p1.append(player1.play_from_hand())
-            card_played_p2.append(player2.play_from_hand())
+        if card_played_p1 and card_played_p2:
+            combined = card_played_p1+card_played_p2
+            random.shuffle(combined)
+            if winning_card(card_played_p1[-1], card_played_p2[-1]) == card_played_p1[-1]:
+                for card in combined:
+                    player1.add_to_bottom_of_hand(card)
+            else:
+                for card in combined:
+                    player2.add_to_bottom_of_hand(card)
 
-        print("player 1 cards")
-        for card in card_played_p1:
-            print(card)
-        print("player 2 cards")
-        for card in card_played_p2:
-            print(card)
-        print("**************")
-
-    if card_played_p1 and card_played_p2:
-        combined = card_played_p1+card_played_p2
-        random.shuffle(combined)
-        if winning_card(card_played_p1[-1], card_played_p2[-1]) == card_played_p1[-1]:
-            for card in combined:
-                player1.add_to_bottom_of_hand(card)
-        else:
-            for card in combined:
-                player2.add_to_bottom_of_hand(card)
-
-    card_played_p1, card_played_p2 = [], []
+        card_played_p1, card_played_p2 = [], []
 
     if len(player1.hand)>0:
-    winner = player1.name
+        winner = player1.name
     else:
-    winner = player2.name
+        winner = player2.name
 
     print("Winner is", winner)
-
-play_game()
-
 
 
